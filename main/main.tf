@@ -97,3 +97,78 @@ resource "azurerm_subnet_network_security_group_association" "k3s" {
   subnet_id                 = azurerm_subnet.k3s.id
   network_security_group_id = azurerm_network_security_group.k3s.id
 }
+
+# Creating a public ip for k3s
+resource "azurerm_public_ip" "k3s" {
+  name                = "pip-k3s"
+  location            = azurerm_resource_group.lab.location
+  resource_group_name = azurerm_resource_group.lab.name
+  allocation_method   = "Static"
+  sku                 = "Standard"
+
+  tags = {
+    project    = "idp-on-azure"
+    managed_by = "terraform"
+  }
+}
+
+resource "azurerm_network_interface" "k3s" {
+  name                = "nic-k3s"
+  location            = azurerm_resource_group.lab.location
+  resource_group_name = azurerm_resource_group.lab.name
+
+  ip_configuration {
+    name                          = "primary"
+    subnet_id                     = azurerm_subnet.k3s.id
+    private_ip_address_allocation = "Dynamic"
+    public_ip_address_id          = azurerm_public_ip.k3s.id
+  }
+
+  tags = {
+    project    = "idp-on-azure"
+    managed_by = "terraform"
+  }
+}
+
+# If want to check ip again just type `terraform output k3s_public_ip` no need to apply
+output "k3s_public_ip" {
+  value = azurerm_public_ip.k3s.ip_address
+}
+
+# Creating and setting up the VM
+resource "azurerm_linux_virtual_machine" "k3s" {
+  name                            = "vm-k3s"
+  location                        = azurerm_resource_group.lab.location
+  resource_group_name             = azurerm_resource_group.lab.name
+  size                            = "Standard_B2als_v2"
+  admin_username                  = "azureuser"
+  disable_password_authentication = true
+  network_interface_ids           = [azurerm_network_interface.k3s.id]
+  # Came from command in cloud-init.yaml
+  custom_data = base64encode(templatefile("${path.module}/cloud-init.yaml.tftpl", {
+    public_ip = azurerm_public_ip.k3s.ip_address
+  }))
+
+  admin_ssh_key {
+    username   = "azureuser"
+    public_key = file(pathexpand("~/.ssh/azure_idp.pub"))
+  }
+
+  os_disk {
+    caching              = "ReadWrite"
+    storage_account_type = "StandardSSD_LRS"
+    disk_size_gb         = 30
+  }
+
+  source_image_reference {
+    publisher = "Canonical"
+    offer     = "ubuntu-24_04-lts"
+    sku       = "server"
+    version   = "latest"
+  }
+
+  tags = {
+    project    = "idp-on-azure"
+    managed_by = "terraform"
+  }
+}
