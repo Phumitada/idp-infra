@@ -18,9 +18,10 @@ infra:
 kubeconfig:
 	./scripts/fetch-kubeconfig.sh
 
-tunnel:
-	@pgrep -f "6443:127.0.0.1:6443" >/dev/null || \
-	  ssh -i $(KEY) -f -N -L 6443:127.0.0.1:6443 azureuser@$(IP)
+tunnel: tunnel-stop
+	ssh -i $(KEY) -f -N -o ExitOnForwardFailure=yes \
+	  -o ServerAliveInterval=30 -o ServerAliveCountMax=3 \
+	  -L 6443:127.0.0.1:6443 azureuser@$(IP)
 
 tunnel-stop:
 	-@pkill -f "6443:127.0.0.1:6443"
