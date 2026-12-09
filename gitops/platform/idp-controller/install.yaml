@@ -506,7 +506,18 @@ rules:
 - apiGroups:
   - apps
   resources:
+  - deployments
   - statefulsets
+  verbs:
+  - create
+  - get
+  - list
+  - update
+  - watch
+- apiGroups:
+  - networking.k8s.io
+  resources:
+  - ingresses
   verbs:
   - create
   - get
@@ -516,6 +527,7 @@ rules:
 - apiGroups:
   - paas.internal
   resources:
+  - applications
   - databases
   verbs:
   - create
@@ -528,12 +540,14 @@ rules:
 - apiGroups:
   - paas.internal
   resources:
+  - applications/finalizers
   - databases/finalizers
   verbs:
   - update
 - apiGroups:
   - paas.internal
   resources:
+  - applications/status
   - databases/status
   verbs:
   - get
