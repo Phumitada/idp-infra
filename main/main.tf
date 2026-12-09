@@ -81,7 +81,7 @@ resource "azurerm_network_security_group" "k3s" {
     access                     = "Allow"
     protocol                   = "Tcp"
     source_port_range          = "*"
-    destination_port_ranges    = ["22", "6443"]
+    destination_port_ranges    = ["22"]
     source_address_prefix      = var.admin_ip
     destination_address_prefix = "*"
   }
