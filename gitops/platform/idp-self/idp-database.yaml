@@ -1,0 +1,9 @@
+apiVersion: paas.internal/v1
+kind: Database
+metadata:
+  annotations: {}
+  name: idp-database
+  namespace: default
+spec:
+  engine: postgres
+  storage: 5Gi

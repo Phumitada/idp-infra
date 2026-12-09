@@ -1,0 +1,11 @@
+apiVersion: paas.internal/v1
+kind: Application
+metadata:
+  annotations: {}
+  name: idp-app
+  namespace: default
+spec:
+  databaseRef: []
+  domain: idp.phumitada.com
+  image: ghcr.io/phumitada/internal-paas-client:latest
+  port: 80

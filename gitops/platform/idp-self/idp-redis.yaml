@@ -1,0 +1,9 @@
+apiVersion: paas.internal/v1
+kind: Database
+metadata:
+  annotations: {}
+  name: idp-redis
+  namespace: default
+spec:
+  engine: redis
+  storage: 2Gi

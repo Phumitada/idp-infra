@@ -1,0 +1,20 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: idp-controller
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Phumitada/idp-infra
+    targetRevision: main
+    path: gitops/platform/idp-controller
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: idp-controller-system
+  syncPolicy:
+    automated: {prune: true, selfHeal: true}
+    syncOptions: [CreateNamespace=true, ServerSideApply=true]
+    retry:
+      limit: 10
+      backoff: {duration: 15s, factor: 2, maxDuration: 5m}

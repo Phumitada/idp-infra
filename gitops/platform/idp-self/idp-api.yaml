@@ -1,0 +1,15 @@
+apiVersion: paas.internal/v1
+kind: Application
+metadata:
+  annotations: {}
+  name: idp-api
+  namespace: default
+spec:
+  databaseRef:
+    - idp-database
+    - idp-redis
+  domain: idp-api.phumitada.com
+  envSecretRefs:
+    - idp-api-env-secret
+  image: ghcr.io/phumitada/internal-paas-server:latest
+  port: 5001
